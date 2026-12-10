@@ -1,6 +1,17 @@
 """Feature encoders. Each returns a dict of feature maps; `out_key` names the map the head uses."""
 import torch
 import torch.nn as nn
+import torch.utils.checkpoint as cp
+
+
+def _checkpointed(forward):
+    """Recompute a block's activations in the backward pass instead of storing them (same result, less memory).
+    The RNG state is restored for the recomputation, so stochastic depth drops the same paths."""
+    def wrapper(*args):
+        if torch.is_grad_enabled():
+            return cp.checkpoint(forward, *args, use_reentrant=False)
+        return forward(*args)
+    return wrapper
 
 from .pvtv2 import pvt_v2_b2
 
@@ -22,11 +33,15 @@ class PVTEMCAD(nn.Module):
     The official EMCAD decoder is used unmodified (expansion_factor=2, as in the TA's code); the intermediate
     nodes are captured with forward pre-hooks. They are detached unless detach_taps=False (non-learnable V3
     back-propagates a loss through dd4).
+
+    grad_checkpoint=True recomputes the PVTv2 block activations during backward (activation checkpointing):
+    identical gradients, ~30% slower, much less memory. Needed for the 1.25x training scale (448 px, batch 16) on a
+    16 GB GPU. Module and parameter names are unchanged, so checkpoints are interchangeable.
     """
     out_key = 'd1'
     out_dim = 64
 
-    def __init__(self, pretrained=None, detach_taps=True):
+    def __init__(self, pretrained=None, detach_taps=True, grad_checkpoint=False):
         super().__init__()
         self.detach_taps = detach_taps
         self.backbone = pvt_v2_b2()
@@ -35,6 +50,10 @@ class PVTEMCAD(nn.Module):
             model_dict = self.backbone.state_dict()
             model_dict.update({k: v for k, v in state.items() if k in model_dict})
             self.backbone.load_state_dict(model_dict)
+        if grad_checkpoint:
+            for i in range(1, 5):
+                for blk in getattr(self.backbone, f'block{i}'):
+                    blk.forward = _checkpointed(blk.forward)
         self.decoder = EMCAD(channels=[512, 320, 128, 64], expansion_factor=2)
         self._taps = {}
         for name in ('dd3', 'dd2', 'dd1'):

@@ -1,0 +1,8 @@
+images: 1450; total FG px (>0.5): 23549470; kept by .long(): 22512398 (95.6%)
+d1 (88x88) FG: reference 1470759, after .long() 1406065 (95.6%)
+  images keeping 0%-1% of FG: 0
+  images keeping 1%-50% of FG: 0
+  images keeping 50%-90% of FG: 182
+  images keeping 90%-99% of FG: 1267
+  images keeping 99%-100% of FG: 1
+examples of images losing >50% FG: []

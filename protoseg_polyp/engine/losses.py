@@ -3,14 +3,19 @@ import torch
 import torch.nn.functional as F
 
 
-def structure_loss(pred, mask):
-    """Weighted BCE + weighted IoU (PraNet / EMCAD).
+def structure_loss(pred, mask, legacy_reduce=False):
+    """Weighted BCE + weighted IoU (F3Net / PraNet / EMCAD).
 
-    Kept verbatim for reproducibility: `reduce='none'` is a deprecated argument that PyTorch maps to
-    reduction='mean', so the BCE term is a plain mean and its edge weighting has no effect.
+    legacy_reduce=True reproduces the linear / MLP baseline scripts (EMCAD's train_polyp.py, train_dinov3.py), which
+    pass the deprecated `reduce='none'`: PyTorch maps it to reduction='mean', so the BCE term is a plain mean and its
+    edge weighting has no effect. Every prototype script of the project passed `reduction='none'`, i.e. trained with
+    the edge-weighted BCE (the default here).
     """
     weit = 1 + 5 * torch.abs(F.avg_pool2d(mask, kernel_size=31, stride=1, padding=15) - mask)
-    wbce = F.binary_cross_entropy_with_logits(pred, mask, reduce='none')
+    if legacy_reduce:
+        wbce = F.binary_cross_entropy_with_logits(pred, mask, reduce='none')
+    else:
+        wbce = F.binary_cross_entropy_with_logits(pred, mask, reduction='none')
     wbce = (weit * wbce).sum(dim=(2, 3)) / weit.sum(dim=(2, 3))
     pred = torch.sigmoid(pred)
     inter = ((pred * mask) * weit).sum(dim=(2, 3))
@@ -91,7 +96,9 @@ class Criterion:
         terms = {}
         c = self.cfg
         if 'structure' in c:
-            terms['structure'] = self._weight(c['structure'], epoch) * structure_loss(out['fg_logit'], mask)
+            spec = c['structure']
+            legacy = isinstance(spec, dict) and spec.get('legacy_reduce', False)
+            terms['structure'] = self._weight(spec, epoch) * structure_loss(out['fg_logit'], mask, legacy)
         if 'seg_ce' in c:
             terms['seg_ce'] = self._weight(c['seg_ce'], epoch) * F.cross_entropy(out['scores'], mask.squeeze(1).long())
         if 'dice' in c:

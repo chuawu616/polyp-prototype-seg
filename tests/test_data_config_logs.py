@@ -1,5 +1,6 @@
 import os
 
+import pytest
 import torch
 
 from conftest import ROOT
@@ -60,3 +61,68 @@ def test_trainer_end_to_end_on_cpu(tiny_data, tmp_path):
     assert sorted(runs[0]['epochs']) == [1, 2]
     sd = torch.load(out / 'best.pth', map_location='cpu')
     assert any(k.startswith('encoder.') for k in sd)
+
+
+def test_trainer_scores_test_sets_only_where_needed(tiny_data, tmp_path):
+    """eval.test_each_epoch=false: test sets scored when best.pth changes, at save_epochs and at the last epoch;
+    the summary then reports the test scores of the best validation epoch."""
+    import importlib.util
+    import re
+    from protoseg_polyp.engine.trainer import train
+    from protoseg_polyp.models import build_model
+    cfg = load_config(os.path.join(ROOT, 'configs', 'pvt_linear.yaml'), [
+        'model.encoder.pretrained=null', f'data.train_root={tiny_data / "TrainDataset"}',
+        f'data.test_root={tiny_data / "TestDataset"}', 'data.val_fraction=0.25', 'train.epochs=4',
+        'train.batchsize=3', 'train.img_size=64', 'train.multiscale=[1]', 'eval.test_each_epoch=false'])
+    out = tmp_path / 'run'
+    train(build_model(cfg['model']), cfg, str(out), device='cpu')
+    log = open(out / 'train.log').read()
+    val = {int(e): float(v) for e, v in re.findall(r'epoch: (\d+), val dice: ([\d.eE-]+)', log)}
+    tested = {int(e) for e in re.findall(r'epoch: (\d+), dataset: Kvasir', log)}
+    improved, best = set(), -1.0
+    for e in sorted(val):
+        if val[e] > best:
+            best = val[e]
+            improved.add(e)
+    assert sorted(val) == [1, 2, 3, 4] and tested == improved | {4}
+    spec = importlib.util.spec_from_file_location('summarize_runs', os.path.join(ROOT, 'tools', 'summarize_runs.py'))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    r = mod.summarise(str(out))
+    assert r['epoch'] == max(improved) and r['epochs'] == 4
+
+
+def test_trainer_resume_matches_uninterrupted_run(tiny_data, tmp_path, monkeypatch):
+    """A run that crashes during epoch 3 and is started again ends with the same weights as an uninterrupted run."""
+    import protoseg_polyp.engine.trainer as trainer
+    from protoseg_polyp.models import build_model
+    cfg = load_config(os.path.join(ROOT, 'configs', 'pvt_linear.yaml'), [
+        'model.encoder.pretrained=null', f'data.train_root={tiny_data / "TrainDataset"}',
+        f'data.test_root={tiny_data / "TestDataset"}', 'data.val_fraction=0.25', 'train.epochs=3',
+        'train.batchsize=3', 'train.img_size=64', 'train.multiscale=[1]', 'train.deterministic=true'])
+
+    def run(out):
+        torch.manual_seed(123)                     # same initial weights
+        model = build_model(cfg['model'])
+        trainer.train(model, cfg, str(out), device='cpu')
+        return model.state_dict()
+
+    straight = run(tmp_path / 'straight')
+
+    real_evaluate, calls = trainer.evaluate, []
+
+    def crash_in_epoch_3(*a, **k):
+        calls.append(1)
+        if len(calls) == 3:
+            raise RuntimeError('simulated crash')
+        return real_evaluate(*a, **k)
+
+    monkeypatch.setattr(trainer, 'evaluate', crash_in_epoch_3)
+    with pytest.raises(RuntimeError):
+        run(tmp_path / 'resumed')
+    assert torch.load(tmp_path / 'resumed' / 'state.pth', weights_only=False)['epoch'] == 2
+    monkeypatch.setattr(trainer, 'evaluate', real_evaluate)
+    resumed = run(tmp_path / 'resumed')
+    assert not os.path.exists(tmp_path / 'resumed' / 'state.pth')
+    assert all(torch.equal(straight[k], resumed[k]) for k in straight)
+    assert 'resumed after epoch 2' in open(tmp_path / 'resumed' / 'train.log').read()

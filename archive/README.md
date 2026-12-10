@@ -5,7 +5,7 @@ These folders are snapshots of the code as it was written during the project, ke
 contain hard-coded paths of the lab server (`/home/U116med/...`); in this public copy, third-party files are
 removed (see the end of this page). Everything reproducible lives in
 `protoseg_polyp/`, `configs/` and `tools/`; the refactor was verified by loading the original checkpoints
-and matching their logged scores (see [`docs/results/reevaluation.csv`](../docs/results/reevaluation.csv)).
+and matching their logged scores (the original logs are not published; matches in [`docs/results/reevaluation.csv`](../docs/results/reevaluation.csv)).
 
 | Folder | Period | What it is |
 |---|---|---|
@@ -14,14 +14,19 @@ and matching their logged scores (see [`docs/results/reevaluation.csv`](../docs/
 | `original_code/2_cascade/` | Dec 2025 – Apr 2026 | TA's PVTv2 + EMCAD code with the author's learnable-prototype, KL, specialise and hybrid heads; analysis notebooks (utilisation, PCA, hard samples). The TA's decoder ablations (`unused lib/decoders_*.py`, removed here) matter for one result: the Dec 2025 linear baseline checkpoint was trained with the `base+CRFB+LGAG` variant, not the final EMCAD decoder. |
 | `original_code/3_dino_v3/` | Mar–Apr 2026 | DINOv3 backbones (linear / MLP / prototype / specialise / adaptive-gate heads), worst-case and model-comparison scripts. |
 | `original_code/4_non_learnable/` | Apr–Jun 2026 | Non-learnable prototype versions V2 (`train_prototype_2.py`), V3 (`train_prototype_4.py`), V0, pseudo-label (+superpixel), KMeans / superpixel pre-computation, PCA-per-node and epoch-evolution analysis scripts. |
+| `train_logs/` | Dec 2025 – Jun 2026 | Not in the public repository. The 125 original training logs of `cascade/`, `dino_v3/` and `non_learnable/`; `python tools/parse_logs.py --root archive/train_logs` rebuilds [`docs/results/experiments_raw.csv`](../docs/results/experiments_raw.csv) exactly, and the `log` column of `reevaluation.csv` points into this folder. No log exists for the fb88 re-run (`baseline_prototype_fb_88_v2`). |
 
-Known issues in the original code (all documented in `docs/journey.md`):
+Known issues in the original code (documented in `docs/journey.md` and `docs/verification.md`):
 
 - V0/V3 apply PPD to temperature-scaled logits, i.e. PPD pulls the pixel-prototype cosine toward 0.1.
 - V0/V3 test functions threshold the FG similarity alone (BG ignored), unlike the training decision rule.
-- `structure_loss` uses the deprecated `reduce='none'`, so its BCE edge weighting is inactive (inherited from PraNet).
+- In the linear / MLP baseline scripts (`2_cascade/train_polyp.py`, `4_non_learnable/train_polyp.py`, `train_dinov3.py`)
+  `structure_loss` passes the deprecated `reduce='none'`, so its BCE edge weighting is inactive (inherited from PraNet);
+  every prototype script passes `reduction='none'`, so there it is active.
 - `pseudo_fb33_pretrained` requested 5-prototype KMeans centres for a 3-prototype model; the shape check silently fell back to random initialisation.
 - `precompute_superpixels.py` computed `area / pixels_per_sp` at 352×352 although the intended count was per d1 (88×88) pixel, giving ≈16× more superpixels (≈3 d1 pixels each).
+- The superpixel pseudo-label network (`networks_prototype_pseudo_v2.py`) grouped superpixel ids over the whole batch,
+  although they restart at 0 in every image; SLIC numbers them top to bottom, which produced the "horizontal bands".
 - The forward pass of the `uncertainty_gate` specialise variant is not in any surviving file; only its checkpoint remains (evaluated with the plain specialise forward it does not reproduce its log).
 
 ## Files removed from this public copy

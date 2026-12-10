@@ -1,0 +1,8 @@
+dinov3 fb44 keys: ['prototypes']
+  DINOv3 fb44 fine-tuned  FG cos 0.83-0.91  BG cos 0.79-0.89  FG-BG max -0.65
+  DINOv3 fb44 last block, fine-tuned (figure 6, right)   FG cos 0.97-0.99  BG cos 0.97-0.98
+  DINOv3 fb44 blocks 2,4,..,12, frozen                   FG cos 0.64-0.84  BG cos 0.55-0.72
+  DINOv3 fb44 blocks 2,4,..,12, fine-tuned, last epoch   FG cos 0.96-0.98  BG cos 0.93-0.97
+  PVT fb88  FG cos 0.31-0.67  BG cos 0.34-0.65
+  nonlearnable_v3_dd4: dd4 FG cos 0.45-0.91 -> d1 FG cos 0.60-0.97 | dd4 BG cos 0.40-0.86 -> d1 BG cos 0.56-0.92
+  nonlearnable_v3_dd4_imagenet_init: dd4 FG cos 0.54-0.58 -> d1 FG cos 0.74-0.98 | dd4 BG cos 0.60-0.63 -> d1 BG cos 0.39-0.74

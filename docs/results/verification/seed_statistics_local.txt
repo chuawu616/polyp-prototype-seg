@@ -1,0 +1,7 @@
+linear         val-selected mDice 0.8520 (ep 85/100) 0.8568 (ep 65/100) 0.8563 (ep 27/100) | mean 0.8550 ± 0.0026 | in-domain 0.9206 ± 0.0038 | out-of-domain 0.8114 ± 0.0069
+proto_fb88     val-selected mDice 0.8581 (ep 13/100) 0.8587 (ep 17/100) 0.8652 (ep 45/100) | mean 0.8607 ± 0.0039 | in-domain 0.9205 ± 0.0024 | out-of-domain 0.8208 ± 0.0058
+linear_legacy  val-selected mDice 0.8669 (ep 40/100) 0.8647 (ep 23/100) 0.8526 (ep 36/100) | mean 0.8614 ± 0.0077 | in-domain 0.9209 ± 0.0030 | out-of-domain 0.8217 ± 0.0116 | test-selected mean 0.8671, optimism +0.0029, +0.0000, +0.0143
+proto_fb88 - linear: mean +0.0056, per seed +0.0061, +0.0019, +0.0089 | out-of-domain mean +0.0094, per seed +0.0124, +0.0032, +0.0128 | Welch p = 0.12 (mDice), 0.15 (out-of-domain) | paired p = 0.11 (mDice)
+linear_legacy - linear: mean +0.0064, per seed +0.0149, +0.0078, -0.0036 | out-of-domain mean +0.0104, per seed +0.0251, +0.0121, -0.0062 | Welch p = 0.29 (mDice), 0.27 (out-of-domain) | paired p = 0.36 (mDice)
+linear_legacy - proto_fb88: mean +0.0007, per seed +0.0088, +0.0059, -0.0126 | out-of-domain mean +0.0009, per seed +0.0128, +0.0089, -0.0189 | Welch p = 0.90 (mDice), 0.91 (out-of-domain) | paired p = 0.93 (mDice)
+optimism of test-set selection over 3 runs: mean +0.0057 (range +0.0000 to +0.0143)

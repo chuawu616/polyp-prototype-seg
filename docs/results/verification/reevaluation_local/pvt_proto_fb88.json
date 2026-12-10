@@ -1,0 +1,96 @@
+{
+ "name": "pvt_proto_fb88",
+ "run": "cascade/models/prototype_cascade/baseline_prototype_fb_88",
+ "load": "<All keys matched successfully>",
+ "legacy_protocol": "legacy_soft",
+ "secs": 38,
+ "unified_mDice": 0.8761510210071041,
+ "ref_unified_mDice": 0.8762,
+ "legacy_mDice": 0.8748103924904427,
+ "ref_legacy_mDice": 0.8748,
+ "per_ds": {
+  "CVC-ClinicDB": [
+   0.9372614852350112,
+   0.9373
+  ],
+  "Kvasir": [
+   0.9214678059834348,
+   0.9215
+  ],
+  "CVC-300": [
+   0.9046319070738876,
+   0.9046
+  ],
+  "CVC-ColonDB": [
+   0.8128648121371094,
+   0.8129
+  ],
+  "ETIS-LaribPolypDB": [
+   0.8045290946060775,
+   0.8045
+  ]
+ },
+ "max_abs_diff_unified": 3.8514764988839545e-05,
+ "unified": {
+  "CVC-ClinicDB": {
+   "dice": 0.9372614852350112,
+   "iou": 0.8888964718255309,
+   "n": 62
+  },
+  "Kvasir": {
+   "dice": 0.9214678059834348,
+   "iou": 0.871136802060916,
+   "n": 100
+  },
+  "CVC-300": {
+   "dice": 0.9046319070738876,
+   "iou": 0.8399481079568262,
+   "n": 60
+  },
+  "CVC-ColonDB": {
+   "dice": 0.8128648121371094,
+   "iou": 0.7326720882302193,
+   "n": 380
+  },
+  "ETIS-LaribPolypDB": {
+   "dice": 0.8045290946060775,
+   "iou": 0.7274475570241067,
+   "n": 196
+  },
+  "mDice": 0.8761510210071041,
+  "mIoU": 0.8120202054195198,
+  "in_domain": 0.929364645609223,
+  "out_domain": 0.8406752712723581
+ },
+ "legacy": {
+  "CVC-ClinicDB": {
+   "dice": 0.9358887096774194,
+   "iou": NaN,
+   "n": 62
+  },
+  "Kvasir": {
+   "dice": 0.92049,
+   "iou": NaN,
+   "n": 100
+  },
+  "CVC-300": {
+   "dice": 0.9034733333333335,
+   "iou": NaN,
+   "n": 60
+  },
+  "CVC-ColonDB": {
+   "dice": 0.8115973684210526,
+   "iou": NaN,
+   "n": 380
+  },
+  "ETIS-LaribPolypDB": {
+   "dice": 0.802602551020408,
+   "iou": NaN,
+   "n": 196
+  },
+  "mDice": 0.8748103924904427,
+  "mIoU": NaN,
+  "in_domain": 0.9281893548387097,
+  "out_domain": 0.839224417591598
+ }
+}

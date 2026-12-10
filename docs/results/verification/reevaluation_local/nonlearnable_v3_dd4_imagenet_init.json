@@ -1,0 +1,96 @@
+{
+ "name": "nonlearnable_v3_dd4_imagenet_init",
+ "run": "non_learnable/models/prototype_cascade/prototypev3_fb55_dd4_ppc_1_wo_pretrained",
+ "load": "<All keys matched successfully>",
+ "legacy_protocol": "legacy_fg_only",
+ "secs": 40,
+ "unified_mDice": 0.8561704349103605,
+ "ref_unified_mDice": 0.8562,
+ "legacy_mDice": 0.8220461863540818,
+ "ref_legacy_mDice": 0.822,
+ "per_ds": {
+  "CVC-ClinicDB": [
+   0.905425090111901,
+   0.9054
+  ],
+  "Kvasir": [
+   0.920625871757229,
+   0.9206
+  ],
+  "CVC-300": [
+   0.8916327127359124,
+   0.8916
+  ],
+  "CVC-ColonDB": [
+   0.781868341376938,
+   0.7819
+  ],
+  "ETIS-LaribPolypDB": [
+   0.7813001585698217,
+   0.7813
+  ]
+ },
+ "max_abs_diff_unified": 3.27127359124324e-05,
+ "unified": {
+  "CVC-ClinicDB": {
+   "dice": 0.905425090111901,
+   "iou": 0.855383030092477,
+   "n": 62
+  },
+  "Kvasir": {
+   "dice": 0.920625871757229,
+   "iou": 0.8690396892705513,
+   "n": 100
+  },
+  "CVC-300": {
+   "dice": 0.8916327127359124,
+   "iou": 0.8222565650952324,
+   "n": 60
+  },
+  "CVC-ColonDB": {
+   "dice": 0.781868341376938,
+   "iou": 0.6982102202040883,
+   "n": 380
+  },
+  "ETIS-LaribPolypDB": {
+   "dice": 0.7813001585698217,
+   "iou": 0.7072906999729205,
+   "n": 196
+  },
+  "mDice": 0.8561704349103605,
+  "mIoU": 0.7904360409270539,
+  "in_domain": 0.913025480934565,
+  "out_domain": 0.818267070894224
+ },
+ "legacy": {
+  "CVC-ClinicDB": {
+   "dice": 0.8710597446931192,
+   "iou": 0.7969451795589221,
+   "n": 62
+  },
+  "Kvasir": {
+   "dice": 0.8988740613001265,
+   "iou": 0.8284757364263221,
+   "n": 100
+  },
+  "CVC-300": {
+   "dice": 0.8516378565033809,
+   "iou": 0.7610450917513094,
+   "n": 60
+  },
+  "CVC-ColonDB": {
+   "dice": 0.765090975937543,
+   "iou": 0.6688274954283051,
+   "n": 380
+  },
+  "ETIS-LaribPolypDB": {
+   "dice": 0.7235682933362394,
+   "iou": 0.6240857415888034,
+   "n": 196
+  },
+  "mDice": 0.8220461863540818,
+  "mIoU": 0.7358758489507324,
+  "in_domain": 0.8849669029966228,
+  "out_domain": 0.7800990419257211
+ }
+}

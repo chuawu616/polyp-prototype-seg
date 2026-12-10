@@ -32,8 +32,32 @@ def seed_everything(seed, deterministic=False):
         torch.backends.cudnn.benchmark = False
 
 
+def _save(obj, path):
+    """Write atomically, so a crash during the write cannot leave a truncated file behind."""
+    torch.save(obj, path + '.tmp')
+    os.replace(path + '.tmp', path)
+
+
+def _rng_state():
+    return dict(python=random.getstate(), numpy=np.random.get_state(), torch=torch.get_rng_state(),
+                cuda=torch.cuda.get_rng_state_all() if torch.cuda.is_available() else None)
+
+
+def _set_rng_state(s):
+    random.setstate(s['python'])
+    np.random.set_state(s['numpy'])
+    torch.set_rng_state(s['torch'])
+    if s.get('cuda') is not None and torch.cuda.is_available():
+        torch.cuda.set_rng_state_all(s['cuda'])
+
+
 def train(model, cfg, out_dir, device=DEVICE):
-    """cfg: the full experiment config (see configs/). Writes check.pth, best.pth, epoch_N.pth, train.log."""
+    """cfg: the full experiment config (see configs/). Writes check.pth, best.pth, epoch_N.pth, train.log.
+
+    After every epoch the full training state (model, optimizer, epoch, best score, RNG states) is written to
+    state.pth; a run started again in the same out_dir resumes after the last finished epoch (train.resume: true,
+    the default) and sees the same data order as an uninterrupted run. state.pth is removed when training ends.
+    """
     t, d = cfg['train'], cfg['data']
     os.makedirs(out_dir, exist_ok=True)
     # a dedicated logger per run (logging.basicConfig is a no-op once logging is configured in the process)
@@ -69,9 +93,18 @@ def train(model, cfg, out_dir, device=DEVICE):
     tracker = PrototypeTracker(model.head) if hasattr(model.head, 'fg_channels') else None
     rates = t.get('multiscale', [1])
     select = cfg.get('eval', {}).get('select_protocol', 'unified')
-    best = -1.0
+    best, start = -1.0, 1
+    state_path = os.path.join(out_dir, 'state.pth')
+    if t.get('resume', True) and os.path.exists(state_path):
+        st = torch.load(state_path, map_location='cpu', weights_only=False)
+        model.load_state_dict(st['model'])
+        optimizer.load_state_dict(st['optimizer'])
+        best, start = st['best'], st['epoch'] + 1
+        _set_rng_state(st['rng'])
+        log.info(f'resumed after epoch {st["epoch"]} (best {best}); prototype diagnostics cover the resumed epochs only')
+        print(f'resumed after epoch {st["epoch"]}', flush=True)
 
-    for epoch in range(1, t['epochs'] + 1):
+    for epoch in range(start, t['epochs'] + 1):
         model.train()
         warm = t.get('hard_warmup_epochs')
         alpha = min(1.0, epoch / warm) if warm else 1.0
@@ -96,25 +129,35 @@ def train(model, cfg, out_dir, device=DEVICE):
                 print(msg, flush=True)
                 log.info(msg)
 
-        torch.save(model.state_dict(), os.path.join(out_dir, 'check.pth'))
+        _save(model.state_dict(), os.path.join(out_dir, 'check.pth'))
         if epoch in t.get('save_epochs', []):
-            torch.save(model.state_dict(), os.path.join(out_dir, f'epoch_{epoch}.pth'))
+            _save(model.state_dict(), os.path.join(out_dir, f'epoch_{epoch}.pth'))
 
-        res = evaluate(model, d['test_root'], protocol=select, img_size=t['img_size'], device=device)
-        for ds in DATASETS:
-            log.info(f'epoch: {epoch}, dataset: {ds}, dice: {res[ds]["dice"]}')
-        log.info(f'mDice: {res["mDice"]}')
-        score, name = res['mDice'], 'test mDice'
+        score, name, res = None, 'test mDice', None
         if val_pairs is not None:
             score, name = evaluate_pairs(model, val_pairs, select, t['img_size'], device)['dice'], 'val Dice'
             log.info(f'epoch: {epoch}, val dice: {score}')
-        print(f'epoch {epoch}: test mDice {res["mDice"]:.4f}' +
+        # With a validation split the test sets are only reported, so they can be scored just where it matters:
+        # whenever best.pth changes, at save_epochs and at the last epoch (eval.test_each_epoch: false).
+        if (val_pairs is None or cfg.get('eval', {}).get('test_each_epoch', True) or score > best
+                or epoch in t.get('save_epochs', []) or epoch == t['epochs']):
+            res = evaluate(model, d['test_root'], protocol=select, img_size=t['img_size'], device=device)
+            for ds in DATASETS:
+                log.info(f'epoch: {epoch}, dataset: {ds}, dice: {res[ds]["dice"]}')
+            log.info(f'mDice: {res["mDice"]}')
+            if val_pairs is None:
+                score = res['mDice']
+        print(f'epoch {epoch}: ' + (f'test mDice {res["mDice"]:.4f}' if res is not None else 'test not scored') +
               (f' | val Dice {score:.4f}' if val_pairs is not None else ''), flush=True)
         if score > best:
             best = score
-            torch.save(model.state_dict(), os.path.join(out_dir, 'best.pth'))
+            _save(model.state_dict(), os.path.join(out_dir, 'best.pth'))
             log.info(f'best {name} improved to {best} (epoch {epoch})')
+        _save(dict(model=model.state_dict(), optimizer=optimizer.state_dict(), epoch=epoch, best=best,
+                   rng=_rng_state()), state_path)
 
+    if os.path.exists(state_path):
+        os.remove(state_path)
     if tracker is not None:
         tracker.plot(out_dir)
     log.removeHandler(handler)

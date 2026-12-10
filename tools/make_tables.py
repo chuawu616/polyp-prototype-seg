@@ -1,13 +1,20 @@
 """Build the Markdown result tables of README.md / docs/results.md from docs/results/reevaluation.csv.
 
+reevaluation.csv keeps 4 decimals, and rounding those to 3 can go the wrong way (0.93747 -> 0.9375 -> 0.938). For the
+checkpoints re-evaluated locally (docs/results/verification/reevaluation_local/*.json, within 5e-5 of the CSV) the
+unified-protocol scores are therefore taken at full precision; all other values come from the CSV.
+
   python tools/make_tables.py            # prints the tables
 """
 import csv
+import glob
+import json
 import os
 import re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CSV = os.path.join(ROOT, 'docs', 'results', 'reevaluation.csv')
+LOCAL = os.path.join(ROOT, 'docs', 'results', 'verification', 'reevaluation_local')
 DS = ['CVC-ClinicDB', 'Kvasir', 'CVC-300', 'CVC-ColonDB', 'ETIS-LaribPolypDB']
 
 
@@ -70,11 +77,25 @@ def label(ck):
     raise ValueError(ck)
 
 
+def full_precision():
+    """checkpoint -> unified-protocol scores at full precision, for the locally re-evaluated checkpoints."""
+    out = {}
+    for f in sorted(glob.glob(os.path.join(LOCAL, '*.json'))):
+        d = json.load(open(f))
+        u = d['unified']
+        out[d['run']] = dict({k: u[k]['dice'] for k in DS}, mDice=u['mDice'], mIoU=u['mIoU'],
+                             in_domain=u['in_domain'], out_domain=u['out_domain'])
+    return out
+
+
 def rows():
     out = []
+    fp = full_precision()
     for r in csv.DictReader(open(CSV)):
         stage, method, variant = label(r['checkpoint'])
-        out.append(dict(r, stage=stage, method=method, variant=variant))
+        exact = fp.get(r['checkpoint'], {})
+        assert all(abs(v - float(r[k])) < 6e-5 for k, v in exact.items()), r['checkpoint']
+        out.append(dict(r, **{k: repr(v) for k, v in exact.items()}, stage=stage, method=method, variant=variant))
     return sorted(out, key=lambda r: (r['stage'], r['method'], -float(r['mDice'])))
 
 

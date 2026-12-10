@@ -1,0 +1,23 @@
+[2026-09-28 20:51:09] start v0_ppd_original
+[2026-09-28 22:05:48] done  v0_ppd_original
+[2026-09-28 22:05:48] start v0_ppd_corrected
+[2026-09-28 23:21:15] done  v0_ppd_corrected
+[skip] superpixels <lab-server>/non_learnable/superpixels (1450 maps)
+[2026-09-28 23:21:15] superpixels -> runs/cache/superpixels_pps800 (pixels_per_sp=800)
+[2026-09-28 23:25:57] start pseudo_sp50
+[2026-09-28 23:48:21] done  pseudo_sp50
+[2026-09-28 23:48:21] start pseudo_sp800
+[2026-09-29 00:10:48] done  pseudo_sp800
+[2026-09-29 00:10:48] start linear_s0
+[2026-09-29 02:26:24] done  linear_s0
+[2026-09-29 02:26:24] start proto_fb88_s0
+[2026-09-29 04:44:04] done  proto_fb88_s0
+[2026-09-29 04:44:04] start linear_s1
+[2026-09-29 06:58:05] done  linear_s1
+[2026-09-29 06:58:05] start proto_fb88_s1
+[2026-09-29 09:15:14] done  proto_fb88_s1
+[2026-09-29 09:15:14] start linear_s2
+[2026-09-29 11:31:50] done  linear_s2
+[2026-09-29 11:31:50] start proto_fb88_s2
+[2026-09-29 13:48:26] done  proto_fb88_s2
+[2026-09-29 13:48:26] all done — summarise with: python tools/summarize_runs.py runs/followup

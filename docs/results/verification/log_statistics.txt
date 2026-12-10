@@ -1,0 +1,29 @@
+1. best (test-selected) vs. last epoch, original soft-Dice protocol
+   linear head (train_polyp.py, >= 60 epochs): n=3  best 0.8689 ± 0.0057  last 0.8588 ± 0.0076  best-last gap mean 0.0101 (range 0.0058–0.0167)
+      cascade        baseline                           best 0.8734 (epoch 17)  last 0.8676
+      non_learnable  baseline                           best 0.8625 (epoch 46)  last 0.8548
+      non_learnable  baseline_100epoch                  best 0.8707 (epoch 41)  last 0.8540
+   learnable prototypes fbXY (>= 60 epochs): n=10  best 0.8669 ± 0.0037  last 0.8583 ± 0.0058  best-last gap mean 0.0085 (range 0.0000–0.0211)
+      cascade        baseline_prototype_fb_44           best 0.8630 (epoch 36)  last 0.8567
+      cascade        baseline_prototype_fb_11#run2      best 0.8694 (epoch 54)  last 0.8626
+      cascade        baseline_prototype_fb_11#run1      best 0.8624 (epoch 99)  last 0.8613
+      cascade        baseline_prototype_fb_33           best 0.8669 (epoch 31)  last 0.8539
+      cascade        baseline_prototype_fb_66           best 0.8645 (epoch 98)  last 0.8533
+      cascade        baseline_prototype_fb_88           best 0.8748 (epoch 64)  last 0.8605
+      cascade        baseline_prototype_fb_1212         best 0.8675 (epoch 53)  last 0.8644
+      cascade        baseline_prototype_fb_1010         best 0.8671 (epoch 26)  last 0.8460
+      cascade        baseline_prototype_fb_22           best 0.8690 (epoch 24)  last 0.8608
+      cascade        baseline_prototype_fb_55           best 0.8639 (epoch 61)  last 0.8639
+
+2. out-of-domain Dice (unified protocol, test-selected checkpoints)
+   learnable prototypes: n=10  mean 0.8273  min 0.8192  max 0.8407
+   linear heads: n=2  mean 0.8331  min 0.8304  max 0.8357
+   prototypes ranked: fb_88 0.841, fb_1010 0.830, fb_33 0.830, fb_11 0.829, fb_22 0.828, fb_88_v2 0.826, fb_1212 0.826, fb_55 0.824, fb_66 0.821, fb_44 0.819
+
+3. unified minus original protocol
+   all 70 checkpoints: |diff| < 0.003 for 48; min -0.0015, max +0.0402
+   soft-Dice scripts (n=59): all higher: True, median +0.0018, max +0.0231
+   foreground-only V0/V3 scripts (n=8): max +0.0402
+
+4. test- vs. validation-selected epoch within one run (runs/followup/pseudo_px30/train.log)
+   test-selected: epoch 27, test mDice 0.8439 | validation-selected: epoch 30, test mDice 0.8335 | inflation +0.0104

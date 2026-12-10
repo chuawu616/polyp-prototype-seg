@@ -37,3 +37,22 @@ def test_orthogonality_and_kl_ramp():
     w = Criterion._weight
     spec = {'weight': 0.1, 'ramp': [5, 10]}
     assert [round(w(spec, ep), 3) for ep in (1, 5, 6, 8, 10, 50)] == [0, 0, 0.02, 0.06, 0.1, 0.1]
+
+
+def test_structure_loss_edge_weighting():
+    """legacy_reduce reproduces the baseline scripts (BCE edge weighting inactive); the default weights the BCE."""
+    import torch.nn.functional as F
+    torch.manual_seed(0)
+    pred, mask = torch.randn(2, 1, 64, 64), torch.zeros(2, 1, 64, 64)
+    mask[..., 16:48, 16:48] = 1
+    weit = 1 + 5 * torch.abs(F.avg_pool2d(mask, 31, 1, 15) - mask)
+    p = torch.sigmoid(pred)
+    inter, union = ((p * mask) * weit).sum((2, 3)), ((p + mask) * weit).sum((2, 3))
+    wiou = 1 - (inter + 1) / (union - inter + 1)
+    bce = F.binary_cross_entropy_with_logits(pred, mask, reduction='none')
+    weighted = (weit * bce).sum((2, 3)) / weit.sum((2, 3))
+    assert torch.isclose(structure_loss(pred, mask), (weighted + wiou).mean())
+    assert torch.isclose(structure_loss(pred, mask, legacy_reduce=True), (bce.mean() + wiou).mean())
+    crit = Criterion({'structure': {'weight': 1.0, 'legacy_reduce': True}}, head=None)
+    total, _ = crit({'fg_logit': pred}, mask, epoch=1)
+    assert torch.isclose(total, structure_loss(pred, mask, legacy_reduce=True))

@@ -73,7 +73,13 @@ def _summarise(per_ds, datasets):
     return res
 
 
-def _score(model, loader, protocols, device):
+EVAL_WORKERS = int(os.environ.get('PROTOSEG_EVAL_WORKERS', 4))
+
+
+def _score(model, dataset, protocols, device, num_workers=EVAL_WORKERS):
+    # Images are decoded in worker processes (same transforms, same order); scoring stays in this process.
+    loader = dataset if num_workers <= 0 else torch.utils.data.DataLoader(dataset, batch_size=None,
+                                                                          num_workers=num_workers)
     acc = {p: dict(dice=[], iou=[]) for p in protocols}
     for image, gt, name in loader:
         gt = np.asarray(gt, np.float32)

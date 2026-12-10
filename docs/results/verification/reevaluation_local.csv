@@ -1,0 +1,16 @@
+checkpoint,original_run,unified_mDice_local,unified_mDice_server,max_abs_diff_per_dataset_vs_server_4dp,legacy_protocol,legacy_mDice_local,legacy_mDice_server,original_log_epoch,max_abs_diff_legacy_vs_original_log,CVC-ClinicDB_local,Kvasir_local,CVC-300_local,CVC-ColonDB_local,ETIS-LaribPolypDB_local
+dinov3_concat_ft_mlp,dino_v3/models/polyp/vits16plus/concat_24681012_fine,0.8687,0.8687,1.8e-05,legacy_soft,0.8660,0.8660,24,2.2e-16,0.9429,0.9275,0.8934,0.8211,0.7588
+dinov3_concat_ft_proto_fb44,dino_v3/models/prototype_cascade/vits16plus/baseline_prototype_fb_44_concat_fine,0.8703,0.8703,5.0e-05,legacy_soft,0.8629,0.8629,29,1.7e-06,0.9399,0.9224,0.8917,0.7991,0.7983
+dinov3_frozen_mlp,dino_v3/models/polyp/vits16plus/baseline,0.7847,0.7847,5.0e-05,legacy_soft,0.7672,0.7672,47,1.6e-06,0.8514,0.8602,0.8528,0.6957,0.6633
+dinov3_specialize_fhb424_warm10,dino_v3/models/prototype_cascade/vits16plus/baseline_prototype_fhb_424_specialize_warm_10,0.8687,0.8687,3.8e-05,legacy_soft,0.8673,0.8673,34,5.0e-06,0.9401,0.9236,0.9000,0.7910,0.7888
+nonlearnable_v0_fb33,non_learnable/models/prototype_cascade/prototype_v0_fb33,0.8445,0.8445,4.9e-05,legacy_fg_only,0.8451,0.8451,78,1.8e-05,0.9206,0.9155,0.8804,0.7751,0.7307
+nonlearnable_v3_dd4,non_learnable/models/prototype_cascade/prototypev3_fb55_dd4_ppc_1,0.8694,0.8694,4.1e-05,legacy_fg_only,0.8700,0.8700,2,1.1e-05,0.9400,0.9236,0.8951,0.7912,0.7969
+nonlearnable_v3_dd4_imagenet_init,non_learnable/models/prototype_cascade/prototypev3_fb55_dd4_ppc_1_wo_pretrained,0.8562,0.8562,3.3e-05,legacy_fg_only,0.8220,0.8220,12,1.3e-05,0.9054,0.9206,0.8916,0.7819,0.7813
+pseudo_fb33,non_learnable/models/prototype_pseudo/prototype_pseudo_fb33,0.8566,0.8566,4.3e-05,legacy_softmax,0.8567,0.8567,13,1.3e-05,0.9074,0.9120,0.8841,0.7918,0.7877
+pseudo_fb33_superpixel,non_learnable/models/prototype_pseudo/prototype_pseudo_fb33_sp,0.8468,0.8468,5.1e-05,legacy_softmax,0.8483,0.8483,20,9.4e-06,0.9003,0.9073,0.8747,0.7717,0.7801
+pvt_linear,non_learnable/models/polyp/baseline_100epoch,0.8715,0.8715,1.9e-05,legacy_soft,0.8707,0.8707,41,6.7e-06,0.9441,0.9225,0.8977,0.7963,0.7971
+pvt_proto_fb88,cascade/models/prototype_cascade/baseline_prototype_fb_88,0.8762,0.8762,3.9e-05,legacy_soft,0.8748,0.8748,64,3.6e-06,0.9373,0.9215,0.9046,0.8129,0.8045
+pvt_proto_fb88_rerun,cascade/models/prototype_cascade/baseline_prototype_fb_88_v2,0.8662,0.8662,1.4e-05,legacy_soft,0.8635,0.8635,,,0.9364,0.9156,0.8912,0.8013,0.7864
+pvt_proto_kl_fb33,cascade/models/prototype_cascade/prototype_kl_loss_0.1_fb_33,0.8698,0.8698,4.3e-05,legacy_soft,0.8687,0.8687,55,3.3e-06,0.9421,0.9266,0.8930,0.7984,0.7887
+pvt_specialize_fhb524_warm10,cascade/models/prototype_cascade/baseline_prototype_fhb_524_warm_10,0.8744,0.8744,4.8e-05,legacy_soft,0.8737,0.8737,90,6.5e-06,0.9415,0.9335,0.9081,0.8012,0.7879
+pvt_specialize_hybrid_fhb424_warm10,cascade/models/prototype_cascade/baseline_prototype_hybrid_fhb_424_extract_warm,0.8698,0.8698,4.0e-05,legacy_soft,0.8687,0.8687,99,8.7e-06,0.9435,0.9235,0.9039,0.8105,0.7674

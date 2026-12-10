@@ -109,9 +109,13 @@ class TestDataset:
         self.transform = T.Compose([T.Resize((testsize, testsize)), T.ToTensor(), T.Normalize(MEAN, STD)])
 
     def __len__(self):
-        return len(self.images)
+        return min(len(self.images), len(self.gts))
+
+    def __getitem__(self, i):
+        img, gt = self.images[i], self.gts[i]
+        name = os.path.basename(img)
+        return self.transform(_rgb(img)).unsqueeze(0), _gray(gt), os.path.splitext(name)[0] + '.png'
 
     def __iter__(self):
-        for img, gt in zip(self.images, self.gts):
-            name = os.path.basename(img)
-            yield self.transform(_rgb(img)).unsqueeze(0), _gray(gt), os.path.splitext(name)[0] + '.png'
+        for i in range(len(self)):
+            yield self[i]

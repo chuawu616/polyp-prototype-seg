@@ -4,4 +4,4 @@ model:
   encoder: {layers: 1, freeze: true}
   head: {type: mlp}
 loss:
-  structure: 1.0
+  structure: {weight: 1.0, legacy_reduce: true}  # original train_polyp.py / train_dinov3.py passed the deprecated reduce='none' (BCE edge weighting inactive)

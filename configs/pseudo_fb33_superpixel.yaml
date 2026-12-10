@@ -1,5 +1,10 @@
 # Sinkhorn on GT-guided SLIC superpixels (tools/precompute_superpixels.py). 30 epochs.
+# legacy_sp_ids reproduces the original run, which grouped superpixel ids over the whole batch without a per-image
+# offset (superpixel j of every image became one unit = a horizontal band; see docs/journey.md). Set it to false
+# for the corrected per-image grouping.
 base: pseudo_fb33.yaml
+model:
+  head: {legacy_sp_ids: true}
 data:
   superpixel_root: data/polyp/TrainDataset/superpixels_gt
 train:

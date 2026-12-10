@@ -2,4 +2,4 @@ base: _base_dinov3.yaml
 model:
   head: {type: mlp}
 loss:
-  structure: 1.0
+  structure: {weight: 1.0, legacy_reduce: true}  # original train_polyp.py / train_dinov3.py passed the deprecated reduce='none' (BCE edge weighting inactive)

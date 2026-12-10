@@ -192,8 +192,12 @@ class PseudoLabelHead(_NonLearnableBase):
     superpixel inherits its assignment.
     """
 
-    def __init__(self, in_dim=64, num_prototype=3, **kw):
+    def __init__(self, in_dim=64, num_prototype=3, legacy_sp_ids=False, **kw):
         super().__init__(num_prototype, in_dim, **kw)
+        # Superpixel ids restart at 0 in every image. The original code grouped them over the whole batch without an
+        # offset, so superpixel j of all B images became one unit; GT-guided SLIC numbers superpixels top to bottom,
+        # so such a unit is a horizontal band averaged over the batch. legacy_sp_ids=True reproduces that behaviour.
+        self.legacy_sp_ids = legacy_sp_ids
         self.feat_norm = nn.LayerNorm(in_dim)
         self.seg_head = nn.Conv2d(in_dim, self.num_classes * num_prototype, 1)
         nn.init.xavier_uniform_(self.seg_head.weight)
@@ -242,6 +246,8 @@ class PseudoLabelHead(_NonLearnableBase):
             valid = labels == binary.argmax(dim=1).view(-1).float()
             if sp is not None and sp.min() >= 0:
                 sp_d1 = _nearest(sp, (h, w)).long()
+                if not self.legacy_sp_ids:  # make ids unique across the images of the batch
+                    sp_d1 = sp_d1 + torch.arange(b, device=sp_d1.device).repeat_interleave(h * w) * (int(sp.max()) + 1)
                 out['pseudo_labels'] = self._assign_superpixel(c, labels, sp_d1, valid)
             else:
                 out['pseudo_labels'] = self._assign(c, labels, sim, valid)

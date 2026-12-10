@@ -1,0 +1,4 @@
+linear         val-selected mDice 0.8649 (ep 43/100) 0.8574 (ep 69/100) 0.8633 (ep 83/100) | mean 0.8619 ± 0.0039 | in-domain 0.9254 ± 0.0040 | out-of-domain 0.8195 ± 0.0043 | test-selected mean 0.8689, optimism +0.0045, +0.0067, +0.0098
+proto_fb88     val-selected mDice 0.8609 (ep 93/100) 0.8712 (ep 25/100) 0.8582 (ep 38/100) | mean 0.8634 ± 0.0069 | in-domain 0.9230 ± 0.0034 | out-of-domain 0.8237 ± 0.0092 | test-selected mean 0.8678, optimism +0.0056, +0.0016, +0.0061
+proto_fb88 - linear: mean +0.0015, per seed -0.0040, +0.0137, -0.0051 | out-of-domain mean +0.0042, per seed -0.0027, +0.0189, -0.0035 | Welch p = 0.76 (mDice), 0.53 (out-of-domain) | paired p = 0.82 (mDice)
+optimism of test-set selection over 6 runs: mean +0.0057 (range +0.0016 to +0.0098)

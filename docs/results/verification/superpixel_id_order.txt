@@ -1,0 +1,12 @@
+1                            BG: n=2028 rho(id,row)=+1.000 rho(id,col)=+0.094 | FG: n= 370 rho(id,row)=+1.000 rho(id,col)=+0.473
+10                           BG: n=1999 rho(id,row)=+1.000 rho(id,col)=+0.012 | FG: n= 399 rho(id,row)=+1.000 rho(id,col)=+0.228
+101                          BG: n=2214 rho(id,row)=+1.000 rho(id,col)=-0.021 | FG: n= 174 rho(id,row)=+1.000 rho(id,col)=+0.250
+102                          BG: n=2240 rho(id,row)=+1.000 rho(id,col)=-0.019 | FG: n= 174 rho(id,row)=+1.000 rho(id,col)=+0.170
+103                          BG: n=2191 rho(id,row)=+1.000 rho(id,col)=+0.001 | FG: n= 205 rho(id,row)=+1.000 rho(id,col)=+0.044
+104                          BG: n=2118 rho(id,row)=+1.000 rho(id,col)=+0.012 | FG: n= 294 rho(id,row)=+1.000 rho(id,col)=-0.359
+105                          BG: n=2050 rho(id,row)=+1.000 rho(id,col)=+0.033 | FG: n= 355 rho(id,row)=+1.000 rho(id,col)=-0.376
+107                          BG: n=1967 rho(id,row)=+1.000 rho(id,col)=-0.031 | FG: n= 465 rho(id,row)=+1.000 rho(id,col)=-0.171
+108                          BG: n=1987 rho(id,row)=+1.000 rho(id,col)=+0.003 | FG: n= 440 rho(id,row)=+1.000 rho(id,col)=-0.091
+109                          BG: n=2029 rho(id,row)=+1.000 rho(id,col)=+0.017 | FG: n= 405 rho(id,row)=+1.000 rho(id,col)=-0.161
+11                           BG: n=2001 rho(id,row)=+1.000 rho(id,col)=-0.047 | FG: n= 389 rho(id,row)=+1.000 rho(id,col)=+0.256
+110                          BG: n=1859 rho(id,row)=+1.000 rho(id,col)=+0.008 | FG: n= 564 rho(id,row)=+1.000 rho(id,col)=-0.121

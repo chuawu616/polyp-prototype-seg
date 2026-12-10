@@ -1,0 +1,14 @@
+GPU NVIDIA GeForce RTX 5060 Ti: 15.9 GiB, cap 80% = 12.7 GiB
+  configs/pvt_linear.yaml 256px: alloc 1.80 / reserved 2.42 GiB, 1.83 s/step
+  configs/pvt_linear.yaml 352px: alloc 3.00 / reserved 3.79 GiB, 1.42 s/step
+  configs/pvt_linear.yaml 448px: alloc 4.65 / reserved 5.94 GiB, 1.70 s/step
+configs/pvt_linear.yaml 256px: alloc 1.8 / reserved 2.4 GiB, 1.83 s/step | 352px: alloc 3.0 / reserved 3.8 GiB, 1.42 s/step | 448px: alloc 4.6 / reserved 5.9 GiB, 1.70 s/step
+GPU NVIDIA GeForce RTX 5060 Ti: 15.9 GiB, cap 80% = 12.7 GiB
+  configs/pvt_proto_fb88.yaml 256px: alloc 1.87 / reserved 2.29 GiB, 70.02 s/step
+  configs/pvt_proto_fb88.yaml 352px: alloc 3.13 / reserved 4.20 GiB, 2.49 s/step
+  configs/pvt_proto_fb88.yaml 448px: alloc 4.86 / reserved 6.69 GiB, 2.94 s/step
+configs/pvt_proto_fb88.yaml 256px: alloc 1.9 / reserved 2.3 GiB, 70.02 s/step | 352px: alloc 3.1 / reserved 4.2 GiB, 2.49 s/step | 448px: alloc 4.9 / reserved 6.7 GiB, 2.94 s/step
+GPU NVIDIA GeForce RTX 5060 Ti: 15.9 GiB, cap 80% = 12.7 GiB
+  configs/pvt_linear.yaml 256px: alloc 4.84 / reserved 4.98 GiB, 1.58 s/step
+  configs/pvt_linear.yaml 352px: alloc 8.95 / reserved 9.75 GiB, 1.13 s/step
+configs/pvt_linear.yaml OUT OF MEMORY under the cap: CUDA out of memory. Tried to allocate 50.00 MiB. GPU 0 has a total capacity of 15.93 GiB of which 1.61 GiB is free. 12.74 GiB allowed; Of the allocated memory 1

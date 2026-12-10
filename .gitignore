@@ -11,3 +11,7 @@ scripts/fetch_from_lab_server.sh
 
 # third-party code fetched by tools/fetch_third_party.py (not redistributable)
 protoseg_polyp/models/third_party/emcad_decoders.py
+
+# personal reports are kept out of the public repository
+docs/report_zh.*
+scripts/build_report_*
